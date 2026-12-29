@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Juice stall</title>
-<meta name="claude:search" content="A bright match-3 puzzle game set at a seaside fruit stall. Swap neighbouring fruit to line up three or more; matches of 4, 5 and 6+ earn a rocket, a bomb and a rainbow. Twelve levels with different board shapes, jam and crates, plus a two-player race on identical boards, side by side on one device, or on two devices joined by a share code when the game runs from its own server. Similar to Candy Crush or Bejeweled.">
+<meta name="claude:search" content="A bright match-3 puzzle game set in a painted garden that opens up, one area per level. Swap neighbouring fruit to line up three or more; matches of 4, 5 and 6+ earn a rocket, a bomb and a rainbow. Twelve levels with different board shapes, jam and crates, plus a two-player race on identical boards, side by side on one device, or on two devices joined by a share code when the game runs from its own server. Similar to Candy Crush or Bejeweled.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 :root{color-scheme:light;--ink:#3b1a3a;--cream:#fff8e4;--coral:#ff4f5e;--leaf:#13a35b;--wood:#c9752d;--wood2:#8f4a17;--sky1:#22b8f0;--sky2:#c9f5ff;--sun:#ffe04a;--sea:#12a5c9;--hill:#5fcf6a;--hill2:#2fae5c;--show:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif}
@@ -13,7 +13,10 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--sky1);color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
-#scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#scene{position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--sky1),var(--hill))}#scene div{position:absolute;inset:0;background:var(--pic) 50% 40%/cover;animation:area 1.1s ease both}
+/* Upright phones: the whole view sits above the board, and the flower beds carry on below it. */
+@media(max-aspect-ratio:4/5){#scene div{background-position:12% 100%}#scene div:before{content:"";position:absolute;inset:0 0 auto;height:116vw;background:var(--pic) 50% 0/auto 100%;-webkit-mask:linear-gradient(#000 72%,#0000);mask:linear-gradient(#000 72%,#0000)}body:not(.two) #stage{align-items:flex-end;padding-bottom:16px}}
+@keyframes area{from{opacity:0;transform:scale(1.06)}}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px;padding:0 14px;background:var(--cream);box-shadow:0 3px 0 #0003}
 button:active{transform:translateY(2px);box-shadow:0 1px 0 #0003}
 :focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
@@ -40,7 +43,8 @@ h1{font:400 32px/1 var(--show);color:#fff;margin:0;margin-right:auto;text-shadow
 .stall:nth-child(2) .awning i:nth-child(odd){background:#1597e5}
 .crate{background:linear-gradient(#e29a4b,var(--wood));border:4px solid var(--wood2);border-radius:6px 6px 18px 18px;padding:8px;box-shadow:0 8px 0 #0003}
 canvas{display:block;touch-action:none;cursor:pointer;border-radius:8px}
-.stall.out canvas{opacity:.55}
+.tap{position:absolute;bottom:0;left:calc(100% - 3px);pointer-events:none;cursor:default}.tap.below{left:auto;right:10px;bottom:auto;top:calc(100% - 3px)}
+.stall.out .crate canvas{opacity:.55}
 .note{position:absolute;inset:auto 0 45%;text-align:center;pointer-events:none}
 .note b{background:var(--ink);color:#fff;border-radius:14px;padding:8px 16px;font:400 20px/1 var(--show)}
 #rewards{display:flex;justify-content:center;gap:6px 22px;margin:0;padding:8px 16px 12px;list-style:none;background:var(--cream);line-height:1.2}
@@ -54,18 +58,21 @@ h2{font:400 32px/1.05 var(--show);margin:0 0 6px}
 dialog p{margin:0 0 14px}
 #grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 #grid button{padding:10px 6px;display:grid;justify-items:center;gap:5px;background:var(--c);font:400 15px/1.1 var(--show);align-content:start}
-#grid svg{width:56px;height:56px}
-#grid button:disabled{opacity:.5;cursor:not-allowed}
+#grid button{overflow:hidden;padding:0 0 9px;background:var(--cream);border:3px solid #fff}#grid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}#grid button:disabled img{filter:blur(7px) grayscale(.75) brightness(.8);transform:scale(1.1)}#grid small{font:700 13px/1.2 Nunito,system-ui,sans-serif;padding:0 4px}
+#grid button:disabled{cursor:not-allowed}#grid button:disabled b,#grid button:disabled small{opacity:.65}#grid b{font-weight:400;padding:0 4px}
 .stars{display:flex;gap:2px;height:20px}.stars svg{width:20px!important;height:20px!important}
 #rstars{height:64px;justify-content:center;margin:8px 0}#rstars svg{width:64px!important;height:64px!important}
 #result{text-align:center;width:min(420px,calc(100vw - 24px))}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 #sound{padding:0 10px;line-height:0}#sound .off,#sound.mute .on{display:none}#sound.mute .off{display:inline}
 #online{width:min(460px,calc(100vw - 24px));text-align:center}#join{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}#join button{background:#a8e8ff}#code{font:400 24px/1 var(--show);width:128px;height:48px;text-align:center;text-transform:uppercase;letter-spacing:.12em;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}#mycode{display:block;font:400 64px/1.1 var(--show);letter-spacing:.1em;margin-right:-.1em;color:#d92c45;user-select:all}#mylink{overflow-wrap:anywhere;user-select:all}
+#reveal{margin:14px 0 0;border-radius:18px;overflow:hidden;position:relative;border:4px solid #fff}#reveal img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;animation:open 1.6s .5s cubic-bezier(.3,.7,.2,1) both}#reveal figcaption{position:absolute;inset:auto 0 0;padding:26px 12px 10px;color:#fff;font:400 20px/1.1 var(--show);background:linear-gradient(#0000,#000b)}@keyframes open{from{clip-path:circle(0 at 50% 60%)}to{clip-path:circle(100% at 50% 60%)}}
+#account{display:flex;align-items:center;gap:6px}#acct{width:min(420px,calc(100vw - 24px))}#af{display:grid;gap:6px}#af input{font:700 17px/1.2 system-ui,sans-serif;height:48px;padding:0 12px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);margin-bottom:6px;-webkit-user-select:text;user-select:text}#af .go{min-height:50px}
+@media(prefers-reduced-motion:reduce){#scene div,#reveal img{animation:none}}
 [hidden]{display:none!important}header button:disabled{opacity:.6;cursor:default}
 .go{background:#0b7f46;color:#fff;font:400 19px/1 var(--show)}
 #live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:600px){h1{font-size:25px;width:100%}header{padding:8px 12px 2px}header button{flex:1;padding:0 8px}.seg{flex:2}#rewards{gap:8px;padding:8px 10px}#rewards li{flex:1;flex-direction:column;text-align:center;gap:2px}#rewards span{font-size:13px}#grid{grid-template-columns:repeat(3,minmax(0,1fr))}body.two h1{display:none}header{gap:6px}header button{font-size:14px;padding:0 5px;white-space:nowrap}.seg{flex:0 0 auto}.seg button{padding:0 7px;flex:none}header #sound{flex:none;padding:0 8px}body.two .who small{display:none}body.two .sign{gap:8px;padding:4px 10px;min-height:44px}body.two .moves{font-size:24px}body.two .goals{gap:2px 6px;flex-wrap:nowrap}body.two .goal{font-size:16px;gap:2px}body.two .goal img{width:22px;height:22px}}
+@media(max-width:600px){h1{font-size:25px;width:calc(100% - 58px);line-height:44px}header #account{flex:0 0 auto;width:52px;justify-content:center}#account span,body.two #account{display:none}header{padding:8px 12px 2px}header button{flex:1;padding:0 8px}.seg{flex:2}#rewards{gap:8px;padding:8px 10px}#rewards li{flex:1;justify-content:center;gap:6px}#rewards img{width:32px;height:32px}#rewards b{font-size:15px}#rewards span{display:none}#grid{grid-template-columns:repeat(3,minmax(0,1fr))}body.two h1{display:none}header{gap:6px}header button{font-size:14px;padding:0 5px;white-space:nowrap}.seg{flex:0 0 auto}.seg button{padding:0 7px;flex:none}header #sound{flex:none;padding:0 8px}body.two .who small{display:none}body.two .sign{gap:8px;padding:4px 10px;min-height:44px}body.two .moves{font-size:24px}body.two .goals{gap:2px 6px;flex-wrap:nowrap}body.two .goal{font-size:16px;gap:2px}body.two .goal img{width:22px;height:22px}}
 @media(max-width:600px),(max-height:620px){body.two #rewards{display:none}}
 @media(max-height:480px){#rewards{display:none}h1{font-size:22px}}
 </style>
@@ -78,21 +85,10 @@ dialog p{margin:0 0 14px}
 body.two #stage{padding-bottom:calc(6px + env(safe-area-inset-bottom))}</style>
 </head>
 <body data-scene="morning">
-<svg id="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky1)"/><stop offset=".75" stop-color="var(--sky2)"/></linearGradient></defs>
-  <path fill="url(#sky)" d="M0 0h1200v800H0z"/>
-  <g fill="var(--sun)"><circle cx="985" cy="210" r="150" opacity=".25"/><circle cx="985" cy="210" r="105" opacity=".4"/><circle cx="985" cy="210" r="68"/></g>
-  <g fill="#fff"><path opacity=".9" d="M60 250a38 38 0 0 1 40-38 58 58 0 0 1 108-14 46 46 0 0 1 72 52z"/><path opacity=".75" d="M880 330a28 28 0 0 1 32-26 44 44 0 0 1 82-8 34 34 0 0 1 56 34z"/><path opacity=".6" d="M420 130a26 26 0 0 1 30-24 40 40 0 0 1 74-6 30 30 0 0 1 50 30z"/></g>
-  <path fill="var(--sea)" d="M0 500h1200v300H0z"/>
-  <g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"><path d="M70 545h90M210 575h60M930 540h120M1060 580h80M860 590h50"/></g>
-  <path fill="#fff" d="M1090 505l0-90 58 80z"/><path fill="#ffd23c" d="M1082 495v-66l-42 60z"/><path fill="var(--coral)" d="M1030 508h130l-22 28h-86z"/>
-  <path fill="var(--hill)" d="M0 560c120-90 260-60 380 30s260 60 420 20 280-60 400-10v200H0z"/>
-  <path fill="var(--hill2)" d="M0 660c200-70 380 10 560 20s420-90 640-20v140H0z"/>
-  <g><path d="M118 690c14-120 2-210 34-300" fill="none" stroke="#8f4a17" stroke-width="24" stroke-linecap="round"/><g fill="#13a35b"><path d="M152 392C90 330 30 350 6 412c50-26 96-30 146-20z"/><path d="M152 392c-20-86-84-110-138-88 60 14 100 40 138 88z"/><path d="M152 392c10-90 74-120 132-96-60 16-98 44-132 96z"/><path d="M152 392c66-54 124-32 146 32-48-30-94-38-146-32z"/></g><g fill="#a3531a"><circle cx="140" cy="406" r="15"/><circle cx="166" cy="410" r="15"/></g></g>
-  <g><path d="M1080 760V560" stroke="#fff8e4" stroke-width="12"/><path fill="var(--coral)" d="M960 590a120 104 0 0 1 240 0z"/><path fill="#fff" d="M1010 590c4-60 34-96 70-104 -20 30-28 66-28 104zM1108 590c0-38-8-74-28-104 36 8 66 44 70 104z"/></g>
-</svg>
+<div id="scene" aria-hidden="true"></div>
 <header>
   <h1>Juice stall</h1>
+  <button id="account" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/></svg><span></span></button>
   <div class="seg" role="group" aria-label="Players"><button id="solo" aria-pressed="true">Solo</button><button id="duo" aria-pressed="false">2 players</button><button id="net" aria-pressed="false" hidden>Online</button></div>
   <button id="levels">Levels</button>
   <button id="again">Restart</button>
@@ -101,9 +97,10 @@ body.two #stage{padding-bottom:calc(6px + env(safe-area-inset-bottom))}</style>
 <main id="stage"></main>
 <ul id="rewards"></ul>
 <div id="live" role="status"></div>
-<dialog id="pick" aria-labelledby="pt"><h2 id="pt">Pick a level</h2><p id="pickp"></p><div id="grid"></div><div class="row"><button id="close">Back to the game</button></div></dialog>
+<dialog id="pick" aria-labelledby="pt"><h2 id="pt">Your garden</h2><p id="pickp"></p><div id="grid"></div><div class="row"><button id="close">Back to the game</button></div></dialog>
 <dialog id="online" aria-labelledby="ot"><h2 id="ot"></h2><p id="op" role="status"></p><form id="join"><label for="code">Rival’s code</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Join</button></form><div id="invite"><b id="mycode"></b><span id="mylink"></span></div><div class="row" id="ob"></div></dialog>
-<dialog id="result" aria-labelledby="rt"><h2 id="rt"></h2><div id="rstars" class="stars"></div><p id="rp"></p><div class="row" id="rb"></div></dialog>
+<dialog id="acct" aria-labelledby="at"><h2 id="at"></h2><p id="ap" role="status"></p><form id="af"><label for="aemail">Email</label><input id="aemail" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="apass">Password</label><input id="apass" name="password" type="password" required><button class="go"></button></form><div class="row" id="ab"></div></dialog>
+<dialog id="result" aria-labelledby="rt"><h2 id="rt"></h2><div id="rstars" class="stars"></div><p id="rp"></p><figure id="reveal" hidden><img alt=""><figcaption></figcaption></figure><div class="row" id="rb"></div></dialog>
 <script>
 /* Juice stall rules engine. No drawing, no sound, no clock.
    Everything random comes from the seed, and each column has its own refill
@@ -246,9 +243,17 @@ body.two #stage{padding-bottom:calc(6px + env(safe-area-inset-bottom))}</style>
       });
     }
     get won() { return this.goals().every(g => g.done); }
+    // How full the juice jug is, 0 to 1. Points goals count exactly. On other goals every cleared fruit
+    // also adds a little, but only clearing the level fills it.
+    get fill() {
+      const gs = this.goals(), p = gs.reduce((a, g) => a + g.have / g.need, 0) / gs.length;
+      if (this.won) return 1;
+      if (gs.every(g => g.t === 'score')) return p;
+      return p + (1 - p) * .25 * (1 - Math.exp(-this.got.reduce((a, b) => a + b, 0) / 60));
+    }
     get over() { return this.won || this.moves <= 0; }
     get stars() { const f = this.moves / LEVELS[this.level].moves; return !this.won ? 0 : f >= .3 ? 3 : f >= .12 ? 2 : 1; }
-    snap() { return { score: this.score, moves: this.moves, goals: this.goals() }; }
+    snap() { return { score: this.score, moves: this.moves, goals: this.goals(), fill: this.fill }; }
 
     // Plays a swap to rest. Returns the steps for a view to animate, or null if it matches nothing.
     move(a, b) {
@@ -365,7 +370,25 @@ const Art = (() => {
     g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c; g.beginPath(); g.moveTo(0, 0);
     g.quadraticCurveTo(l * .5, -l * .45, l, 0); g.quadraticCurveTo(l * .5, l * .45, 0, 0); g.fill(); g.restore();
   };
+  let mood = '';                                          // '' happy, 'w' worried, 'h' horrified
   const face = (g, y = .1, w = .27) => {
+    const ink = '#3b1a3a'; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = ink;
+    if (mood === 'w') {                                    // raised inner brows, eyes glancing up, wobbly frown, a bead of sweat
+      for (const s of [-1, 1]) {
+        dot(g, s * w, y, .15, .17, '#fff'); g.lineWidth = .04; g.beginPath(); g.ellipse(s * w, y, .15, .17, 0, 0, TAU); g.stroke();
+        dot(g, s * w * .86, y - .03, .075, .09, ink); dot(g, s * w * .86 - .02, y - .07, .028, .03, '#fff');
+        g.lineWidth = .07; g.beginPath(); g.moveTo(s * (w + .16), y - .2); g.lineTo(s * (w - .1), y - .33); g.stroke();
+      }
+      g.lineWidth = .065; g.beginPath(); g.moveTo(-.17, y + .33); g.quadraticCurveTo(-.09, y + .2, 0, y + .27); g.quadraticCurveTo(.09, y + .34, .17, y + .3); g.stroke();
+      g.fillStyle = '#bfeeff'; g.strokeStyle = '#2b86b8'; g.lineWidth = .03; g.beginPath(); g.moveTo(w + .29, y - .32); g.quadraticCurveTo(w + .4, y - .12, w + .29, y - .09); g.quadraticCurveTo(w + .18, y - .12, w + .29, y - .32); g.fill(); g.stroke(); return;
+    }
+    if (mood === 'h') {                                    // huge eyes with pinprick pupils, screaming mouth
+      for (const s of [-1, 1]) {
+        dot(g, s * w, y - .07, .2, .235, '#fff'); g.lineWidth = .05; g.beginPath(); g.ellipse(s * w, y - .07, .2, .235, 0, 0, TAU); g.stroke();
+        dot(g, s * w, y - .06, .05, .055, ink); g.lineWidth = .07; g.beginPath(); g.moveTo(s * (w + .17), y - .37); g.lineTo(s * (w - .1), y - .46); g.stroke();
+      }
+      dot(g, 0, y + .37, .15, .2, ink); dot(g, 0, y + .47, .09, .08, '#ff5c7a'); return;
+    }
     for (const s of [-1, 1]) { dot(g, s * w, y, .105, .135, '#3b1a3a'); dot(g, s * w - .035, y - .05, .04, .045, '#fff'); dot(g, s * (w + .19), y + .17, .09, .055, '#ff5c7a88'); }
     g.strokeStyle = '#3b1a3a'; g.lineWidth = .065; g.lineCap = 'round'; g.beginPath(); g.arc(0, y + .08, .13, .25, Math.PI - .25); g.stroke();
   };
@@ -444,13 +467,13 @@ const Art = (() => {
     },
     score(g) { star(g, .46, .92); g.lineJoin = 'round'; g.lineWidth = .16; g.strokeStyle = '#d98a00'; g.stroke(); g.fillStyle = '#ffd21f'; g.fill(); shine(g, -.12, -.38); },
   };
-  function get(c, s, px) {
-    const key = c + '|' + s + '|' + px; let cv = cache.get(key);
+  function get(c, s, px, how = '') {
+    const key = c + '|' + s + '|' + px + how; let cv = cache.get(key);
     if (!cv) {
-      if (cache.size > 160) cache.clear();
+      if (cache.size > 400) cache.clear();
       cv = document.createElement('canvas'); cv.width = cv.height = px;
       const g = cv.getContext('2d'); g.translate(px / 2, px / 2); g.scale(px / 2.16, px / 2.16);
-      (TILE[c] || (q => paint(q, c, s)))(g); cache.set(key, cv);
+      mood = how; (TILE[c] || (q => paint(q, c, s)))(g); mood = ''; cache.set(key, cv);
     }
     return cv;
   }
@@ -490,7 +513,21 @@ const Sound = (() => {
     g.gain.setValueAtTime(.22, t); g.gain.exponentialRampToValueAtTime(.001, t + len); p.pan.value = pan;
     s.connect(f).connect(g).connect(p).connect(out); s.start();
   }
+  // Wet squash: noise through a filter that opens and shuts twice, over a soft falling thud. More fruit, fuller squelch.
+  function squelch(pan, n) {
+    const len = .24, b = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = b.getChannelData(0), vol = Math.min(.5, .22 + n * .03);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner(), t = ctx.currentTime, r = .9 + Math.random() * .2;
+    s.buffer = b; f.type = 'bandpass'; f.Q.value = 5; f.frequency.setValueAtTime(350 * r, t);
+    [[1500, .05], [420, .11], [1050, .16], [260, len]].forEach(([hz, at]) => f.frequency.exponentialRampToValueAtTime(hz * r, t + at));
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.linearRampToValueAtTime(vol * .3, t + .11); g.gain.linearRampToValueAtTime(vol * .7, t + .15); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    p.pan.value = pan; s.connect(f).connect(g).connect(p).connect(out); s.start(); tone(190 * r, 0, .13, vol * .5, pan, 'sine', 75);
+  }
+  let plinked = 0;
   const FX = {
+    squish: (p, n) => squelch(p, n),
+    // A drip landing: a short upward blip on the shared scale, higher as the jug fills. Fast pours skip some so they don't buzz.
+    plink: (p, full) => { if (ctx.currentTime - plinked < .055) return; plinked = ctx.currentTime; const f = hz(5 + Math.round(full * 9)); tone(f * .8, 0, .09, .13, p, 'sine', f * 1.5); },
     swap: p => tone(440, 0, .09, .12, p, 'triangle', 620),
     bad: p => { tone(260, 0, .14, .16, p, 'triangle'); tone(208, .1, .2, .16, p, 'triangle'); },
     // One note per matched fruit; every chain step starts higher.
@@ -505,6 +542,64 @@ const Sound = (() => {
   return {
     wake, get on() { return on; }, set on(v) { on = v; }, get state() { return ctx?.state; },
     play(name, pan = 0, ...a) { if (on && ctx && ctx.state === 'running') FX[name](pan, ...a); },
+  };
+})();
+</script>
+<script>
+/* Where accounts live. Fill these in from the Supabase project (Project Settings, API).
+   Both values are meant to be public: the rules in account-setup.sql protect the data.
+   Never put the secret or service_role key here. While these are empty the Account button stays hidden. */
+const ACCOUNTS = { url: '', key: '' };
+</script>
+<script>
+/* Accounts: sign up, sign in and keep stars in step between devices.
+   Passwords go straight to the account service and are never kept here. The game works fully without any of this. */
+const Account = (() => {
+  const KEY = 'juice-stall-account', { url, key } = ACCOUNTS, ready = /^https?:/.test(url) && !!key;
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+  const write = s => { try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch {} };
+  const TEXT = {
+    invalid_credentials: 'That email and password don’t match.', email_not_confirmed: 'Open the link in the email we sent you, then sign in.',
+    user_already_exists: 'That email already has an account. Sign in instead.', email_exists: 'That email already has an account. Sign in instead.',
+    weak_password: 'Choose a longer or less common password.', same_password: 'That is already your password.', email_address_invalid: 'That email address doesn’t look right.', validation_failed: 'That email address doesn’t look right.',
+    over_email_send_rate_limit: 'Too many emails have been sent. Try again in an hour.', over_request_rate_limit: 'Too many tries. Wait a few minutes.', email_address_not_authorized: 'The game can’t send email to that address yet.', signup_disabled: 'New accounts are closed at the moment.',
+  };
+  async function call(path, body, token, method = 'POST') {
+    let r; try { r = await fetch(url + path, { method, headers: { apikey: key, 'content-type': 'application/json', ...(token && { authorization: 'Bearer ' + token }) }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(15000) }); }
+    catch { throw { offline: true, text: 'Can’t reach the internet. Your stars are safe on this device.' }; }
+    const v = await r.json().catch(() => null);
+    if (!r.ok) { const code = v?.error_code || v?.code || v?.error; throw { status: r.status, code, text: TEXT[code] || 'Something went wrong. Try again in a moment.' }; }
+    return v;
+  }
+  const back = () => /^http/.test(location.protocol) ? '?redirect_to=' + encodeURIComponent(location.origin + location.pathname) : '';
+  const hold = v => { const s = { access: v.access_token, refresh: v.refresh_token, exp: Date.now() + (v.expires_in - 60) * 1000, id: v.user.id, email: v.user.email }; write(s); return s; };
+  let renewing;
+  async function token() {
+    const s = read(); if (!s) throw { signedOut: true, text: 'Sign in again to save your stars.' };
+    if (Date.now() < s.exp) return s.access;
+    return renewing ||= (async () => {
+      try { return hold(await call('/auth/v1/token?grant_type=refresh_token', { refresh_token: s.refresh })).access; }
+      catch (e) { const now = read(); if (now && now.refresh !== s.refresh) return now.access; if (e.status === 400 || e.status === 401) { write(null); throw { signedOut: true, text: 'Sign in again to save your stars.' }; } throw e; }
+      finally { renewing = null; }
+    })();
+  }
+  return {
+    ready, get user() { return read(); },
+    async signUp(email, password) { const v = await call('/auth/v1/signup' + back(), { email, password }); if (!v.access_token) return false; hold(v); return true; },   // false: an email has to be confirmed first
+    async signIn(email, password) { hold(await call('/auth/v1/token?grant_type=password', { email, password })); },
+    forgot: email => call('/auth/v1/recover' + back(), { email }),
+    async newPassword(password) { await call('/auth/v1/user', { password }, await token(), 'PUT'); },
+    async sync(stars) { return await call('/rest/v1/rpc/save_progress', { stars }, await token()); },
+    async signOut() { const s = read(); write(null); if (s) call('/auth/v1/logout?scope=local', {}, s.access).catch(() => {}); },
+    async remove() { await call('/rest/v1/rpc/delete_account', {}, await token()); write(null); },
+    // Links in emails come back here with a sign-in in the address. Returns 'recovery', 'signup', an { error } or nothing.
+    async arrive() {
+      const q = new URLSearchParams(location.hash.slice(1)), access = q.get('access_token'), bad = q.get('error_code') || q.get('error'); if (!access && !bad) return;
+      history.replaceState(null, '', location.pathname); if (bad) return { error: 'That link has expired or was already used. Ask for a new one.' };
+      let r; try { r = await fetch(url + '/auth/v1/user', { headers: { apikey: key, authorization: 'Bearer ' + access } }); } catch { return { error: 'Can’t reach the internet. Open the link again when you are connected.' }; }
+      if (!r.ok) return { error: 'That link has expired or was already used. Ask for a new one.' };
+      hold({ access_token: access, refresh_token: q.get('refresh_token'), expires_in: +q.get('expires_in') || 3600, user: await r.json() }); return q.get('type');
+    },
   };
 })();
 </script>
@@ -637,6 +732,83 @@ const Online = h => {
 };
 </script>
 <script>
+/* The tap and jug at the bottom right of a board. One drip falls per fruit cleared, in that fruit's
+   colour. The jug's level follows Game.fill, so it only reaches the line when the level is cleared. */
+class Tap {
+  constructor(game) {
+    this.cv = document.createElement('canvas'); this.cv.className = 'tap'; this.cv.setAttribute('role', 'img');
+    this.g = this.cv.getContext('2d'); this.queue = []; this.drops = []; this.bits = []; this.wave = 0; this.gap = 0; this.now = 0; this.dirty = true;
+    this.shown = this.fill = game.fill;
+    const all = game.got.reduce((a, b) => a + b, 0);                       // a restored game starts part full
+    this.layers = all ? game.got.map((n, c) => ({ color: Art.COLORS[c], n: n / all * this.shown })).filter(l => l.n) : [];
+  }
+  aim(fill) { this.fill = fill; this.dirty = true; this.cv.setAttribute('aria-label', `Juice jug, ${Math.floor(fill * 100)}% full`); }
+  pour(colors) { this.queue.push(...colors); }
+  get left() { const n = this.queue.length; return n || this.drops.length ? 350 + n * this.rate() : 0; }   // ms until the last drip lands
+  rate() { return Math.max(22, Math.min(110, 1000 / (this.queue.length || 1))); }                         // big matches pour faster
+  place(below, w, d) {
+    this.below = below; const u = this.u = w / 2.1, h = u * (below ? 2.5 : 3.05); this.k = u * d;
+    this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d); this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px'; this.dirty = true;
+  }
+  rise(by, color) {
+    if (by <= 0) return; this.shown += by; const top = this.layers[this.layers.length - 1];
+    if (!color || top?.color === color) { if (top) top.n += by; else this.layers.push({ color: Art.COLORS[1], n: by }); } else this.layers.push({ color, n: by });
+  }
+  // The first drops make a visible puddle; a full jug sits exactly on the line.
+  surface(q = this.shown) { return q > 0 ? -.28 - Math.min(1, q) : -.18; }
+  frame(dt) {
+    if (!this.k) return; this.now += dt;
+    if (this.queue.length && (this.gap -= dt) <= 0) { this.gap = this.rate(); this.drops.push({ y: this.below ? -1.66 : -1.92, v: .6, color: this.queue.shift() }); }
+    const s = dt / 1000, live = this.drops.length || this.bits.length || this.wave > .01 || this.queue.length;
+    for (const p of this.drops.slice()) {
+      p.v += 9 * s; p.y += p.v * s; if (p.y < this.surface()) continue;
+      this.onland?.(this.shown); const waiting = this.queue.length + this.drops.length; this.drops.splice(this.drops.indexOf(p), 1);
+      this.rise((this.fill - this.shown) / waiting, p.color); this.wave = Math.min(1, this.wave + .45);
+      if (!calmly.matches) for (const x of [-1, 1]) this.bits.push({ x: -.12, y: this.surface(), vx: x * (.3 + Math.random() * .5), vy: -1.1 - Math.random() * .6, color: p.color });
+    }
+    if (!this.queue.length && !this.drops.length && this.fill - this.shown > .0005) { this.rise((this.fill - this.shown) * Math.min(1, dt / 200)); this.dirty = true; }
+    this.bits = this.bits.filter(b => { b.vy += 9 * s; b.x += b.vx * s; b.y += b.vy * s; return b.y < this.surface() + .02; });
+    this.wave *= .95 ** (dt / 16);
+    if (live || this.dirty) { this.draw(); this.dirty = false; }
+  }
+  draw() {
+    const g = this.g, k = this.k, ink = '#3b1a3a', box = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); g.lineWidth = .06; g.strokeStyle = ink; g.stroke(); };
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height); g.setTransform(k, 0, 0, k, this.cv.width / 2, this.cv.height);
+    g.lineJoin = g.lineCap = 'round';
+    box(-1.0, -.15, 2.0, .12, .05, '#c9752d');                              // shelf
+    // jug: back of the glass, juice, drips, then shine and outline in front
+    const body = () => { g.beginPath(); g.moveTo(-.88, -1.46); g.quadraticCurveTo(-.7, -1.36, -.72, -1.18); g.lineTo(-.64, -.28); g.quadraticCurveTo(-.62, -.17, -.5, -.17); g.lineTo(.26, -.17); g.quadraticCurveTo(.38, -.17, .4, -.28); g.lineTo(.5, -1.46); g.closePath(); };
+    for (const [w, c] of [[.2, ink], [.1, '#e8fbff']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(.48, -1.2); g.bezierCurveTo(1.02, -1.28, .98, -.5, .43, -.52); g.stroke(); }
+    body(); g.fillStyle = '#effcffc8'; g.fill();
+    if (this.shown > .002) {
+      const y = this.surface(), f = g.createLinearGradient(0, -.17, 0, y), sum = this.layers.reduce((a, l) => a + l.n, 0) || 1; let at = 0;
+      for (const l of this.layers) { f.addColorStop(Math.min(1, (at + l.n / 2) / sum), l.color); at += l.n; }
+      g.save(); body(); g.clip(); g.fillStyle = f; g.beginPath(); g.moveTo(-1, 0);
+      for (let x = -1; x <= .61; x += .1) g.lineTo(x, y + Math.sin(x * 9 + this.now / 90) * .035 * this.wave);
+      g.lineTo(.6, 0); g.fill(); g.fillStyle = '#ffffff55'; g.beginPath(); g.ellipse(-.12, y, .62, .035, 0, 0, 7); g.fill(); g.restore();
+    }
+    for (const p of this.drops) { g.fillStyle = p.color; g.beginPath(); g.moveTo(-.12, p.y - .24); g.quadraticCurveTo(-.02, p.y - .06, -.02, p.y); g.arc(-.12, p.y, .1, 0, Math.PI); g.quadraticCurveTo(-.22, p.y - .06, -.12, p.y - .24); g.fill(); }
+    for (const b of this.bits) { g.fillStyle = b.color; g.beginPath(); g.arc(b.x, b.y, .045, 0, 7); g.fill(); }
+    g.lineWidth = .05; g.strokeStyle = '#3b1a3a90';
+    for (const q of [.25, .5, .75]) { const y = this.surface(q); g.beginPath(); g.moveTo(.2, y); g.lineTo(.36, y); g.stroke(); }
+    g.strokeStyle = '#d92c45'; g.lineWidth = .06; g.setLineDash([.1, .11]); g.beginPath(); g.moveTo(-.64, -1.28); g.lineTo(.4, -1.28); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = '#ffffffc0'; g.lineWidth = .09; g.beginPath(); g.moveTo(-.54, -1.08); g.lineTo(-.5, -.5); g.stroke();
+    body(); g.lineWidth = .07; g.strokeStyle = ink; g.stroke();
+    // tap
+    const pipe = path => { for (const [w, c] of [[.38, ink], [.26, '#f5b52e']]) { g.lineCap = 'butt'; g.lineWidth = w; g.strokeStyle = c; g.beginPath(); path(); g.stroke(); } };
+    if (this.below) {
+      pipe(() => { g.moveTo(-.12, -2.5); g.lineTo(-.12, -1.78); });
+      box(-.42, -2.49, .6, .13, .04, '#ffd76a'); box(.05, -2.16, .3, .12, .03, '#f5b52e'); box(.33, -2.3, .16, .4, .07, '#d92c45'); box(-.36, -1.86, .48, .15, .04, '#ffd76a');
+    } else {
+      pipe(() => { g.moveTo(-1.05, -2.42); g.lineTo(-.34, -2.42); g.quadraticCurveTo(-.12, -2.42, -.12, -2.2); g.lineTo(-.12, -2.06); });
+      box(-1.03, -2.72, .13, .6, .04, '#ffd76a'); box(-.62, -2.78, .12, .24, .03, '#f5b52e'); box(-.84, -2.94, .56, .17, .08, '#d92c45'); box(-.36, -2.13, .48, .15, .04, '#ffd76a');
+    }
+    if (this.queue.length) { g.fillStyle = this.queue[0]; g.beginPath(); g.arc(-.12, this.below ? -1.7 : -1.97, .09, 0, 7); g.fill(); }
+  }
+}
+const calmly = matchMedia('(prefers-reduced-motion: reduce)');
+</script>
+<script>
 /* Screens, input and animation. Rules live in engine.js. */
 {
 const { W, H, N, LEVELS, Game, row, col, near } = Engine;
@@ -648,9 +820,16 @@ const starSvg = on => `<svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path
 
 const store = { read() { try { return JSON.parse(localStorage.getItem('juice-stall')) || {}; } catch { return {}; } }, write(v) { try { localStorage.setItem('juice-stall', JSON.stringify(v)); } catch {} } };
 const saved = store.read();
-let best = saved.best || {}, duo = false, net = false, locked = 0, level = 0, seed = 1, boards = [], wins = [0, 0], finished = false, dealt = 0;
+// Each level opens one area of the garden. Files are garden/1.webp and so on; the one-file version carries them inside.
+const AREAS = ['The garden gate', 'The cottage border', 'The rose arches', 'The kitchen garden', 'The glasshouse', 'The lily pond', 'The orchard', 'The fountain court', 'The lavender walk', 'The lantern path', 'The stepping stones', 'The moonlit summerhouse'];
+const areaSrc = (L, small) => { const f = L + 1 + (small ? 's' : ''); return window.GARDEN?.[f] || `garden/${f}.webp`; };
+function showArea(L) {
+  const s = $('scene'); if (s.dataset.l === String(L)) return; s.dataset.l = L;
+  const im = new Image(), a = document.createElement('div'); im.onload = () => { if (s.dataset.l !== String(L)) return; a.style.setProperty('--pic', `url("${im.src}")`); s.append(a); setTimeout(() => { while (s.contains(a) && s.firstChild !== a) s.firstChild.remove(); }, 1200); }; im.src = areaSrc(L);
+}
+let best = saved.best || {}, owner = saved.owner || null, duo = false, net = false, locked = 0, level = 0, seed = 1, boards = [], wins = [0, 0], finished = false, dealt = 0;
 if (saved.mute) Sound.on = false;
-const keep = () => store.write({ best, mute: !Sound.on });
+const keep = () => store.write({ best, owner, mute: !Sound.on });
 const newSeed = () => (Math.random() * 2 ** 31) | 0;
 const say = t => { $('live').textContent = t; };
 
@@ -665,6 +844,7 @@ class Board {
       <div class="moves"><span></span><small>moves</small></div><div class="goals"></div>${duo ? '' : '<div class="score"><span></span><small>score</small></div>'}</div>
       <div class="awning">${'<i></i>'.repeat(9)}</div><div class="crate"><canvas ${this.remote ? 'role="img" aria-label="Your rival’s board"' : `tabindex="0" role="application" aria-label="Fruit board. Move with ${duo && !net && !n ? 'W A S D' : 'the arrow keys'}, pick up with ${duo && !net && !n ? 'Space' : 'Enter'}, then press a direction to swap."`}></canvas></div>`;
     stage.append(el); this.cv = el.querySelector('canvas'); this.g = this.cv.getContext('2d');
+    this.tap = new Tap(game); this.tap.onland = full => this.play('plink', this.pan, full); el.append(this.tap.cv);
     this.sync(); this.hud(game.snap(), true);
     let down = -1, wasSel = false;
     const at = e => { const r = this.cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H); return x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x; };
@@ -678,11 +858,23 @@ class Board {
     this.cv.onpointermove = e => {
       if (down < 0 || this.busy) return;
       const r = this.cv.getBoundingClientRect(), c = r.width / W, dx = (e.clientX - r.left) / c - col(down) - .5, dy = (e.clientY - r.top) / c - row(down) - .5;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < .62) return;
-      const from = down; down = this.sel = -1; this.push(from, Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
+      const m = Math.max(Math.abs(dx), Math.abs(dy)), flat = Math.abs(dx) > Math.abs(dy), sx = flat ? Math.sign(dx) : 0, sy = flat ? 0 : Math.sign(dy);
+      if (m < .1 && !this.drag) return;
+      if (m < .62) {                                       // the fruit follows the finger, and it and its neighbour start to worry
+        const x = col(down) + sx, y = row(down) + sy, q = x >= 0 && y >= 0 && x < W && y < H ? this.game.cells[y * W + x] : null, far = Math.min(m, q ? 1 : .15), id = this.game.cells[down].id;
+        if (this.drag?.with !== q?.id) this.letGo(this.drag?.with);
+        this.drag = { id, with: q?.id, dx: sx * far, dy: sy * far }; this.fret(id, Infinity); this.fret(q?.id, Infinity); return;
+      }
+      const from = down; down = this.sel = -1; this.push(from, [sx, sy]);
     };
-    this.cv.onpointerup = () => { if (down >= 0 && wasSel) this.sel = -1; down = -1; };
-    this.cv.onpointercancel = () => { down = -1; };
+    this.cv.onpointerup = () => { if (this.drag) { this.sel = -1; this.drop(); } else if (down >= 0 && wasSel) this.sel = -1; down = -1; };
+    this.cv.onpointercancel = () => { if (this.drag) { this.sel = -1; this.drop(); } down = -1; };
+  }
+  fret(id, ms = 650) { const p = this.sp.get(id); if (p) { p.mood = 'w'; p.calm = ms; } }
+  letGo(id) { const p = this.sp.get(id); if (p?.mood === 'w') p.calm = 350; }
+  drop() {                                               // let a dragged fruit slide back home
+    const d = this.drag; if (!d) return; this.drag = null; this.letGo(d.id); this.letGo(d.with); const p = this.sp.get(d.id); if (!p) return;
+    p.ox = d.dx; p.oy = d.dy; this.tween(p, { ox: 0, oy: 0 }, 130);
   }
   play(...a) { if (!this.remote) Sound.play(...a); }
   async follow(a, b) {                                   // replay the other player's moves, skipping ahead if behind
@@ -693,7 +885,7 @@ class Board {
     }
     this.running = false;
   }
-  push(i, [dx, dy]) { const x = col(i) + dx, y = row(i) + dy; if (x >= 0 && y >= 0 && x < W && y < H) this.swap(i, y * W + x); }
+  push(i, [dx, dy]) { const x = col(i) + dx, y = row(i) + dy; if (x >= 0 && y >= 0 && x < W && y < H) this.swap(i, y * W + x); else this.drop(); }
   key(dir) {                                             // dir is [dx,dy], or null for the pick-up key
     this.idle = 0; this.tip = null;
     if (this.cur < 0) { this.cur = this.game.cells.findIndex((p, i) => p && i >= 27); return; }
@@ -704,18 +896,19 @@ class Board {
     this.cur = y * W + x;
   }
   sync() {                                               // sprites from the rules state
-    this.sp = new Map(); this.game.cells.forEach((p, i) => p && this.sp.set(p.id, { c: p.c, s: p.s, x: col(i), y: row(i), k: 1, a: 1 }));
+    const was = this.sp; this.drag = null; this.sp = new Map(); this.game.cells.forEach((p, i) => { if (!p) return; const o = was?.get(p.id); this.sp.set(p.id, { c: p.c, s: p.s, x: col(i), y: row(i), k: 1, a: 1, mood: o?.mood === 'w' ? 'w' : '', calm: o?.calm }); });
     this.jam = this.game.jam.slice(); this.crate = this.game.crate.slice();
   }
   hud(s, build) {
-    this.el.querySelector('.moves span').textContent = s.moves;
+    this.el.querySelector('.moves span').textContent = s.moves; this.tap.aim(s.fill);
     const sc = this.el.querySelector('.score span'); if (sc) sc.textContent = fmt(s.score);
     const box = this.el.querySelector('.goals');
     if (build) box.innerHTML = s.goals.map(g => `<div class="goal"><img alt="${GOALNAME(g)}" src="${Art.url(g.t === 'fruit' ? g.c : g.t)}"><span></span></div>`).join('');
     s.goals.forEach((g, i) => { const e = box.children[i]; e.classList.toggle('done', g.done); e.lastChild.textContent = g.done ? 'Done' : fmt(g.need - g.have); });
   }
-  size(cell) {
-    this.cell = cell; const d = Math.min(devicePixelRatio || 1, 3); this.px = Math.round(cell * d);
+  size(cell, below, jug) {
+    this.cell = cell; const d = Math.min(devicePixelRatio || 1, 3);
+    this.tap.place(below, jug, d); this.tap.cv.classList.toggle('below', below); this.el.style.margin = below ? `0 0 ${Math.ceil(jug / 2.1 * 2.5)}px` : `0 ${jug}px 0 0`; this.px = Math.round(cell * d);
     this.cv.width = this.cv.height = this.px * W; this.cv.style.width = this.cv.style.height = cell * W + 'px';
     this.el.style.width = cell * W + 24 + 'px';
     this.clip = new Path2D(); this.game.open.forEach((o, i) => o && this.clip.rect(col(i) * this.px, row(i) * this.px, this.px, this.px));
@@ -727,9 +920,11 @@ class Board {
   wait(ms) { return this.tween({}, {}, ms); }
 
   async swap(a, b) {
-    if (this.busy || finished || (locked && !this.remote) || !this.game.cells[a]) return;
-    const A = this.sp.get(this.game.cells[a].id), q = this.game.cells[b], B = q && this.sp.get(q.id), deal = dealt;
-    const steps = B && this.game.move(a, b); this.busy = true; this.tip = null; if (steps && net && !this.remote) online.moved(a, b);
+    if (this.busy || finished || (locked && !this.remote) || !this.game.cells[a]) return this.drop();
+    const idA = this.game.cells[a].id, A = this.sp.get(idA), q = this.game.cells[b], B = q && this.sp.get(q.id), deal = dealt;
+    const steps = B && this.game.move(a, b), d = this.drag; this.busy = true; this.drag = null; A.ox = A.oy = 0;
+    if (d) { A.x += d.dx; A.y += d.dy; } this.fret(idA); this.fret(q?.id);
+    this.tip = null; if (steps && net && !this.remote) online.moved(a, b);
     const inout = t => t * t * (3 - 2 * t), out = t => 1 - (1 - t) ** 3, bounce = t => t < .75 ? (t / .75) ** 2 : 1 - Math.sin((t - .75) * 4 * Math.PI) * .05;
     const pa = { x: col(a), y: row(a) }, pb = { x: col(b), y: row(b) };
     if (!steps) {
@@ -739,7 +934,7 @@ class Board {
     if (this.cur === a) this.cur = b;
     for (const s of steps) {
       if (deal !== dealt) return;
-      if (s.k === 'swap') { this.hud(s.snap); this.play('swap', this.pan); await Promise.all([this.tween(A, pb, 150, inout), this.tween(B, pa, 150, inout)]); }
+      if (s.k === 'swap') { this.hud(s.snap); this.play('swap', this.pan); await Promise.all([this.tween(A, pb, 210, inout), this.tween(B, pa, 210, inout)]); }
       if (s.k === 'pop') await this.pop(s, out);
       if (s.k === 'fall') {
         const all = [];
@@ -754,8 +949,12 @@ class Board {
     settle(this);
   }
   async pop(s, out) {
-    this.hud(s.snap);
+    // The fruits see it coming, then get squashed: flat and wide, juice flying, and off to the tap.
+    for (const { id } of s.cells) { const p = this.sp.get(id); if (p) { p.mood = 'h'; p.calm = Infinity; } }
+    await this.wait(calm.matches ? 700 : s.chain > 1 ? 210 : 270); if (!boards.includes(this)) return;
+    this.hud(s.snap); this.tap.pour(s.cells.map(({ c }, n) => c < 0 ? Art.COLORS[n % 6] : Art.COLORS[c]));
     const biggest = Math.max(0, ...s.groups.map(g => g.cells.length));
+    this.play('squish', this.pan, s.cells.length);
     if (biggest) this.play('match', this.pan, biggest, s.chain);
     for (const k of new Set(s.blasts.map(b => b.s === 'v' ? 'h' : b.s))) this.play({ h: 'rocket', b: 'bomb', r: 'rainbow' }[k], this.pan);
     s.born.forEach(b => this.play('earn', this.pan, b.s));
@@ -767,8 +966,8 @@ class Board {
     const jobs = [];
     for (const { i, id, c } of s.cells) {
       const p = this.sp.get(id), d = s.blasts.length ? delay(i) : 0, home = s.born.find(b => s.groups.some(g => g.cells.includes(i) && g.cells.includes(b.i)));
-      this.burst(i, c < 0 ? '#fff' : Art.COLORS[c], d);
-      jobs.push((home ? this.tween(p, { x: col(home.i), y: row(home.i), k: .5, a: 0 }, 190, out, d) : this.tween(p, { k: 1.35, a: 0 }, 190, out, d)).then(() => this.sp.delete(id)));
+      this.splash(i, c, d);
+      jobs.push(this.tween(p, { w: 1.4, h: .34 }, 130, out, d).then(() => this.tween(p, home ? { x: col(home.i), y: row(home.i), a: 0 } : { w: 1.55, h: .12, a: 0 }, 150, t => t * t)).then(() => this.sp.delete(id)));
     }
     s.jams.forEach(i => { this.jam[i]--; this.burst(i, '#ff5fa8', 40); });
     s.crates.forEach(i => { this.crate[i] = 0; this.burst(i, '#c9752d', 0, 10); });
@@ -776,6 +975,10 @@ class Board {
     this.fx.push({ k: 'txt', x: Math.min(6.9, Math.max(1.1, mean(col))), y: Math.max(.9, mean(row)), text: '+' + fmt(s.gain), sub: s.chain > 1 ? `Chain ×${s.chain}` : '', big: Math.min(1, s.gain / 900), t: 0, ms: 900 });
     await Promise.all(jobs);
     await Promise.all(s.born.map(b => { const p = { c: b.c, s: b.s, x: col(b.i), y: row(b.i), k: .3, a: 1 }; this.sp.set(b.id, p); return this.tween(p, { k: 1 }, 240, t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2); }));
+  }
+  splash(i, c, delay) {                                  // droplets of juice, thrown out sideways and up by the squash
+    if (calm.matches) return;
+    for (let k = 0; k < 10; k++) { const a = -Math.PI * (k + Math.random()) / 10, v = 2.6 + Math.random() * 3.6; this.fx.push({ k: 'drop', x: col(i) + .5 + Math.cos(a) * .3, y: row(i) + .72, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .8, r: .055 + Math.random() * .075, color: Art.COLORS[c < 0 ? k % 6 : c], t: -delay - 50, ms: 680 }); }
   }
   burst(i, color, delay, n = 6) {
     if (calm.matches) return;
@@ -792,6 +995,8 @@ class Board {
       if (f === 1) { this.tweens.splice(this.tweens.indexOf(t), 1); t.done(); }
     }
     if (!this.busy && !this.remote && !locked && !finished && !this.game.over && !$('pick').open) { this.idle += dt; if (this.idle > 7000 && !this.tip) this.tip = this.game.hint(); }
+    for (const p of this.sp.values()) if (p.mood && (p.calm -= dt) <= 0) p.mood = '';
+    this.tap.frame(dt);
     if (!this.cell) return;
     const g = this.g, P = this.px, stamp = (cv, x, y, k = 1) => g.drawImage(cv, (x + .5 - k / 2) * P, (y + .5 - k / 2) * P, k * P, k * P);
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, P * W, P * H);
@@ -802,10 +1007,13 @@ class Board {
     }
     g.save(); g.clip(this.clip);
     const lifted = this.sel >= 0 && this.game.cells[this.sel]?.id;
-    for (const [id, p] of this.sp) {
-      if (p.a <= 0) continue; let k = p.k * .94, y = p.y;
+    const held = this.drag && this.sp.get(this.drag.id), order = held ? [...this.sp].sort((a, b) => (a[1] === held) - (b[1] === held)) : this.sp;   // the dragged fruit goes on top
+    for (const [id, p] of order) {
+      if (p.a <= 0) continue; let k = p.k * .94, x = p.x + (p.ox || 0), y = p.y + (p.oy || 0);
+      if (p === held) { x += this.drag.dx; y += this.drag.dy; }
+      if (p.mood === 'h' && !p.w && !calm.matches) x += Math.sin(now / 14 + id) * .025;
       if (!this.busy) { if (id === lifted) k *= 1.06 + .04 * Math.sin(now / 110); else if (p.s && !calm.matches) k *= 1 + .035 * Math.sin(now / 260); if (this.tip && !calm.matches && this.tip.some(i => this.game.cells[i]?.id === id)) y -= Math.abs(Math.sin(now / 200)) * .13; }
-      g.globalAlpha = p.a; stamp(Art.get(p.c, p.s, P), p.x, y, k);
+      g.globalAlpha = p.a; const w = k * (p.w ?? 1), h = k * (p.h ?? 1); g.drawImage(Art.get(p.c, p.s, P, p.mood), (x + .5 - w / 2) * P, (y + .5 + k / 2 - h) * P, w * P, h * P);
     }
     g.globalAlpha = 1; g.restore();
     for (let i = 0; i < N; i++) if (this.crate[i]) stamp(Art.get('crate', '', P), col(i), row(i));
@@ -818,6 +1026,12 @@ class Board {
     g.globalAlpha = 1;
   }
   effect(g, P, f, t) {
+    if (f.k === 'drop') {                                  // a teardrop pointing the way it flies
+      const s = f.t / 1000, vy = f.vy + 13 * s, r = f.r * P, x = (f.x + f.vx * s) * P, y = (f.y + f.vy * s + 6.5 * s * s) * P, long = 1.5 + Math.hypot(f.vx, vy) * .22;
+      g.save(); g.globalAlpha = Math.min(1, (1 - t) * 3); g.translate(x, y); g.rotate(Math.atan2(vy, f.vx)); g.fillStyle = f.color; g.strokeStyle = '#3b1a3a70'; g.lineWidth = P * .018;
+      g.beginPath(); g.arc(0, 0, r, -1.57, 1.57); g.quadraticCurveTo(-r * .6, r, -r * long, 0); g.quadraticCurveTo(-r * .6, -r, 0, -r); g.fill(); g.stroke();
+      g.fillStyle = '#ffffffc0'; g.beginPath(); g.arc(r * .2, -r * .3, r * .28, 0, 7); g.fill(); g.restore(); return;
+    }
     if (f.k === 'bit') { const s = f.t / 1000; g.globalAlpha = 1 - t; g.fillStyle = f.color; g.beginPath(); g.arc((f.x + f.vx * s) * P, (f.y + f.vy * s + 6 * s * s) * P, f.r * P, 0, 7); g.fill(); return; }
     if (f.k === 'txt') {
       const z = (.42 + f.big * .4) * P; g.globalAlpha = t < .7 ? 1 : (1 - t) / .3; g.textAlign = 'center'; g.lineJoin = 'round'; g.fillStyle = '#fff'; g.strokeStyle = '#3b1a3a';
@@ -836,7 +1050,7 @@ function deal(L = level, two = duo, s = newSeed(), games, live = false) {
   if (!live && online.state !== 'off') online.leave();
   net = live; clearInterval(locked); locked = 0; dealt++; finished = false; level = L; duo = two; seed = s;
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
-  document.body.dataset.scene = LEVELS[L].scene; document.body.classList.toggle('two', two);
+  document.body.dataset.scene = LEVELS[L].scene; showArea(L); document.body.classList.toggle('two', two);
   $('solo').setAttribute('aria-pressed', !two); $('duo').setAttribute('aria-pressed', two && !net); $('net').setAttribute('aria-pressed', net);
   $('again').hidden = net; $('levels').disabled = net && !online.host;
   $('levels').textContent = `Level ${L + 1}`; $('levels').setAttribute('aria-label', `Level ${L + 1}, ${LEVELS[L].name}. Pick a level`);
@@ -854,7 +1068,9 @@ function settle(b) {
 }
 function finish(who, onScore, pts) {
   finished = true; const g = boards[0].game, last = level === LEVELS.length - 1, won = duo || g.won;
-  if (!duo && g.won) { best[level] = Math.max(best[level] || 0, g.stars); keep(); }
+  const opens = !duo && g.won && !last && !best[level] && !best[level + 1];
+  if (!duo && g.won) { best[level] = Math.max(best[level] || 0, g.stars); keep(); quietSync(); }
+  $('reveal').hidden = !opens; if (opens) { $('reveal').firstChild.src = areaSrc(level + 1); $('reveal').lastChild.textContent = `Now open: ${AREAS[level + 1]}`; }
   if (duo && !net && who >= 0) wins[who]++;
   const scores = (pts || boards.map(b => b.game.score)).map(fmt).join(' to '), guest = net && !online.host;
   $('rt').textContent = duo ? (who < 0 ? 'It’s a draw' : net ? (who ? 'Your rival wins' : 'You win') : `Player ${who + 1} wins`) : g.won ? 'Level cleared' : 'Out of moves';
@@ -864,7 +1080,7 @@ function finish(who, onScore, pts) {
     : `Still to go: ${g.goals().filter(x => !x.done).map(x => `${fmt(x.need - x.have)} ${GOALNAME(x)}`).join(', ')}.`;
   const acts = guest ? [['Leave game', () => deal(level, false)]] : [won && !last && ['Next level', () => go(level + 1)], [duo ? 'Rematch, new fruit' : won ? 'Play again' : 'Try again', () => go()], ['Pick a level', openPick], net && ['Leave game', () => deal(level, false)]].filter(Boolean);
   $('rb').replaceChildren(...acts.map(([t, f], i) => { const b = document.createElement('button'); b.textContent = t; if (!i) b.className = 'go'; b.onclick = f; return b; }));
-  const d = dealt; setTimeout(() => { if (d !== dealt) return; Sound.play(won && !(net && who === 1) ? 'win' : 'lose'); if (!$('pick').open && !$('online').open) $('result').showModal(); }, 450);
+  const d = dealt; setTimeout(() => { if (d !== dealt) return; Sound.play(won && !(net && who === 1) ? 'win' : 'lose'); if (!$('pick').open && !$('online').open) $('result').showModal(); }, 450 + Math.min(1700, Math.max(...boards.map(b => b.tap.left))));   // let the jug finish filling
 }
 /* ---------- online ---------- */
 const online = Online({
@@ -903,13 +1119,12 @@ async function copyLink(e) {
 function quitOnline() { if (net) deal(level, false); else { online.leave(); if (finished) $('result').showModal(); } }
 function openPick() {
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
-  $('pickp').textContent = duo ? 'Every level is open for two. Both players get the same board and the same falling fruit.' : 'Clear a level to open the next one.';
-  const tint = { morning: '#a8e8ff', noon: '#c9f27c', sunset: '#ffc27a', dusk: '#d3c2ff' };
+  $('pickp').textContent = duo ? 'Every level is open for two. Both players get the same board and the same falling fruit.' : `${LEVELS.filter((_, i) => !i || best[i] || best[i - 1]).length} of ${LEVELS.length} areas open. Clear a level to open the next one.`;
   $('grid').innerHTML = LEVELS.map((l, i) => {
-    const locked = !duo && i > 0 && !best[i - 1] && !best[i], map = l.map.replace(/ /g, '');
-    return `<button data-l="${i}" style="--c:${tint[l.scene]}" ${locked ? 'disabled' : ''} aria-label="Level ${i + 1}, ${l.name}${locked ? ', locked' : `, ${best[i] || 0} of 3 stars`}">
-      <svg viewBox="0 0 8 8" aria-hidden="true">${[...map].map((ch, k) => ch === '#' ? '' : `<rect x="${col(k) + .06}" y="${row(k) + .06}" width=".88" height=".88" rx=".2" fill="${{ j: '#e8327f', J: '#a3145a', x: '#8f4a17' }[ch] || '#fff'}"/>`).join('')}</svg>
-      ${i + 1}. ${l.name}<span class="stars">${locked ? '<span style="font:700 14px/20px Nunito,sans-serif">Locked</span>' : [1, 2, 3].map(k => starSvg(k <= (best[i] || 0))).join('')}</span></button>`;
+    const locked = !duo && i > 0 && !best[i - 1] && !best[i];
+    return `<button data-l="${i}" ${locked ? 'disabled' : ''} aria-label="Level ${i + 1}, ${l.name}, ${AREAS[i]}${locked ? ', locked' : `, ${best[i] || 0} of 3 stars`}">
+      <img alt="" src="${areaSrc(i, true)}">
+      <b>${i + 1}. ${l.name}</b><small>${AREAS[i]}</small><span class="stars">${locked ? '<span style="font:700 14px/20px Nunito,sans-serif">Locked</span>' : [1, 2, 3].map(k => starSvg(k <= (best[i] || 0))).join('')}</span></button>`;
   }).join('');
   $('pick').showModal();
 }
@@ -920,7 +1135,10 @@ function layout() {
   for (let k = 0; k < 2; k++) {
     const sign = Math.max(...boards.map(b => b.el.querySelector('.sign').offsetHeight));
     // On a phone, online play gives your own board the larger share.
-    boards.forEach(b => { const tall = stack ? (h - 6) * (!net ? .5 : b.remote ? .4 : .6) : h; b.size(Math.max(18, Math.floor(Math.min((wide - 24) / W, (tall - sign - 14 - 24 - 8) / H, 84)))); });
+    boards.forEach(b => { const tall = stack ? (h - 6) * (!net ? .5 : b.remote ? .4 : .6) : h; 
+      // The jug stands beside the board, or under its right corner where that leaves bigger fruit (upright phones).
+      const fit = (below, c = 84) => { for (; c > 18; c--) { const jug = Math.round(Math.max(48, Math.min(120, c * (below ? 2.1 : 1.75)))); if (c * W + 24 + (below ? 0 : jug) <= wide && c * H + sign + 46 + (below ? jug / 2.1 * 2.5 + 10 : 0) <= tall) return [c, below, jug]; } return [18, below, 48]; };
+      const side = fit(false), under = fit(true); b.size(...(under[0] > side[0] ? under : side)); });
   }
 }
 new ResizeObserver(layout).observe(stage);
@@ -932,6 +1150,68 @@ $('join').onsubmit = e => { e.preventDefault(); const c = $('code').value.toUppe
 $('duo').onclick = () => { if (!duo || net) { wins = [0, 0]; deal(level, true); } };
 $('levels').onclick = openPick; $('again').onclick = () => deal(level, duo, seed); $('close').onclick = () => { $('pick').close(); if (finished) net ? $('result').showModal() : deal(); };
 $('grid').onclick = e => { const b = e.target.closest('[data-l]'); if (b) go(+b.dataset.l); };
+/* ---------- accounts ---------- */
+let mode = 'in', asked = 0;
+const opened = () => LEVELS.filter((_, i) => !i || best[i] || best[i - 1]).length;
+const button = (t, f, main) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (main) b.className = 'go'; b.onclick = f; return b; };
+function accountLabel() { const u = Account.user; $('account').hidden = !Account.ready; $('account').lastChild.textContent = u ? 'Saved' : 'Save progress'; $('account').setAttribute('aria-label', u ? `Account, signed in as ${u.email}` : 'Save progress with an account'); }
+// Stars earned before signing in join the account. Stars left by a different account on this device do not.
+async function syncStars() {
+  const u = Account.user; if (!Account.ready || !u) return;
+  if (owner !== u.id) { if (owner) best = {}; owner = u.id; keep(); }
+  const got = await Account.sync(best), now = Account.user; if (now?.id !== u.id || owner !== u.id) return;
+  for (const k in got) if (LEVELS[k]) best[k] = Math.max(best[k] || 0, got[k]);
+  keep(); return true;
+}
+const quietSync = () => syncStars().catch(e => { if (e?.signedOut) accountLabel(); });
+function showAccount(m, note = '') {
+  mode = m; asked++; const d = $('acct'), u = Account.user, form = m !== 'you' && m !== 'mail' && m !== 'delete' && m !== 'leave';
+  const [title, text, go, acts] = {
+    in: ['Sign in', 'Pick up your garden where you left it.', 'Sign in', [['Create an account', () => showAccount('up')], ['Forgot password', () => showAccount('forgot')]]],
+    up: ['Create an account', 'Keeps your stars and garden safe, and brings them to your other devices. Only your email and stars are stored.', 'Create account', [['I have an account', () => showAccount('in')]]],
+    forgot: ['Forgot password', 'We’ll email you a link to set a new one.', 'Send the link', [['Back', () => showAccount('in')]]],
+    fresh: ['Set a new password', 'Use at least 8 characters.', 'Save password', []],
+    mail: ['Check your email', '', '', [['Sign in', () => showAccount('in')]]],
+    you: ['Your account', `Signed in as ${u?.email}. ${opened()} of ${LEVELS.length} garden areas open.`, '', [['Sign out', leaveAccount], ['Delete account', () => showAccount('delete')]]],
+    leave: ['Sign out now?', 'Your latest stars aren’t saved to your account yet, because it can’t be reached. Signing out clears them from this device.', '', [['Stay signed in', () => showAccount('you')], ['Sign out anyway', () => signedOut('Signed out. Stars that weren’t saved are gone from this device.')]]],
+    delete: ['Delete your account?', 'This removes your email and saved stars for good. The stars on this device stay.', '', [['Keep my account', () => showAccount('you')], ['Delete for good', removeAccount]]],
+  }[m];
+  $('at').textContent = title; $('ap').textContent = note || text; $('af').hidden = !form;
+  const pass = m !== 'forgot', mail = m !== 'fresh';
+  for (const [id, on] of [['aemail', mail], ['apass', pass]]) { $(id).hidden = $(id).previousElementSibling.hidden = !on; $(id).disabled = !on; }
+  $('apass').value = ''; $('apass').autocomplete = m === 'in' ? 'current-password' : 'new-password'; if (m === 'in') $('apass').removeAttribute('minlength'); else $('apass').minLength = 8;
+  $('af').lastChild.textContent = go; $('af').lastChild.disabled = false;
+  $('ab').replaceChildren(...acts.map(([t, f], i) => button(t, f, !form && !i && m !== 'you')), button(finished ? 'Back' : 'Back to the game', closeAccount));
+  accountLabel(); if (!d.open) { document.querySelectorAll('dialog[open]').forEach(x => x.close()); d.showModal(); }
+}
+function closeAccount() { $('acct').close(); if (finished) $('result').showModal(); }
+const showNext = () => { let L = 0; while (L < LEVELS.length - 1 && best[L]) L++; deal(L, false); };
+async function welcome(note) {
+  const n = asked; try { await syncStars(); } catch (e) { return n === asked && showAccount('you', 'Signed in. ' + (e?.text || 'Your stars will be saved shortly.')); }
+  if (n !== asked) return; showAccount('you', note || `Signed in, and your stars are saved. ${opened()} of ${LEVELS.length} garden areas open.`);
+  if (!net && !duo) $('ab').prepend(button('Play on', showNext, true));
+}
+$('af').onsubmit = async e => {
+  e.preventDefault(); const go = $('af').lastChild, email = $('aemail').value.trim(), pass = $('apass').value, m = mode, n = asked;
+  if ((m === 'up' || m === 'fresh') && pass.length < 8) { $('ap').textContent = 'Use at least 8 characters for the password.'; return $('apass').focus(); }
+  go.disabled = true; $('ap').textContent = 'One moment.';
+  try {
+    if (m === 'in') await Account.signIn(email, pass);
+    if (m === 'up' && !await Account.signUp(email, pass)) return showAccount('mail', `We sent a link to ${email}. Open it, then come back here and sign in.`);
+    if (m === 'forgot') { await Account.forgot(email); return showAccount('mail', `If ${email} has an account, a link to set a new password is on its way.`); }
+    if (m === 'fresh') await Account.newPassword(pass);
+    accountLabel(); await welcome(m === 'fresh' ? 'Your new password is set.' : '');
+  } catch (x) { if (n === asked) { $('ap').textContent = x?.text || 'Something went wrong. Try again in a moment.'; go.disabled = false; $(m === 'forgot' ? 'aemail' : 'apass').focus(); } }
+};
+function signedOut(note = 'Signed out. Your stars are saved in your account.') { Account.signOut(); best = {}; owner = null; keep(); deal(0, false); showAccount('in', note); }
+async function leaveAccount() { const n = asked; $('ap').textContent = 'Saving your stars.'; try { await syncStars(); } catch (e) { if (n === asked && !e?.signedOut) return showAccount('leave'); if (e?.signedOut) return showAccount('in', e.text); } if (n === asked) signedOut(); }
+async function removeAccount() { const n = asked; $('ap').textContent = 'Deleting.'; try { await Account.remove(); owner = null; keep(); showAccount('in', 'Your account is deleted. You can keep playing without one.'); } catch (e) { if (n === asked) $('ap').textContent = e?.text || 'That didn’t work. Try again in a moment.'; } }
+$('account').onclick = () => { showAccount(Account.user ? 'you' : 'up'); };
+$('acct').addEventListener('cancel', e => { e.preventDefault(); closeAccount(); });
+if (Account.ready) {
+  accountLabel(); addEventListener('online', quietSync); document.addEventListener('visibilitychange', () => { if (!document.hidden) quietSync(); });
+  Account.arrive().then(how => { accountLabel(); if (how?.error) showAccount('in', how.error); else if (how === 'recovery') showAccount('fresh'); else if (how) welcome(); else quietSync(); });
+}
 const label = () => { $('sound').classList.toggle('mute', !Sound.on); $('sound').setAttribute('aria-pressed', Sound.on); };
 $('sound').onclick = () => { Sound.on = !Sound.on; Sound.wake(); label(); keep(); Sound.play('match', 0, 3, 1); }; label();
 $('online').addEventListener('cancel', e => { e.preventDefault(); $('ob').lastChild.click(); });
